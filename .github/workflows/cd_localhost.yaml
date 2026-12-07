@@ -28,6 +28,8 @@ jobs:
     steps:
       - name: Stop the running instance
         run: |
+          # Native tools write to stderr; rely on exit codes instead of PowerShell errors.
+          $ErrorActionPreference = 'Continue'
           $deployDir = Join-Path $HOME 'ee471-cd'
           New-Item -ItemType Directory -Force $deployDir | Out-Null
           $pidFile = Join-Path $deployDir 'server.pid'
@@ -64,6 +66,8 @@ jobs:
 
       - name: Install dependencies into the deployment venv
         run: |
+          # Native tools write to stderr; rely on exit codes instead of PowerShell errors.
+          $ErrorActionPreference = 'Continue'
           $venv = Join-Path $HOME 'ee471-cd\venv'
           $python = Join-Path $venv 'Scripts\python.exe'
           if (-not (Test-Path $python)) {
@@ -72,7 +76,7 @@ jobs:
             & py -3.12 -c "import sys" 2>$null
             if ($LASTEXITCODE -eq 0) { $base = @('py', '-3.12') }
             elseif (Get-Command uv -ErrorAction SilentlyContinue) {
-              $found = & uv python find 3.12 2>$null
+              $found = & uv python find 3.12 --system 2>$null
               if ($LASTEXITCODE -eq 0 -and $found) { $base = @($found.Trim()) }
             }
             if (-not $base) { $base = @('py', '-3') }
@@ -87,6 +91,8 @@ jobs:
 
       - name: Apply migrations
         run: |
+          # Native tools write to stderr; rely on exit codes instead of PowerShell errors.
+          $ErrorActionPreference = 'Continue'
           $env:DJANGO_SQLITE_PATH = Join-Path $HOME 'ee471-cd\db.sqlite3'
           $python = Join-Path $HOME 'ee471-cd\venv\Scripts\python.exe'
           & $python manage.py migrate --noinput
@@ -94,6 +100,8 @@ jobs:
 
       - name: Start the new version in the background
         run: |
+          # Native tools write to stderr; rely on exit codes instead of PowerShell errors.
+          $ErrorActionPreference = 'Continue'
           # The runner kills processes started by a job when the job ends. Clearing
           # RUNNER_TRACKING_ID and creating the process through WMI (Win32_Process.Create)
           # starts the server outside the runner's process tree, so it keeps running.
@@ -113,6 +121,8 @@ jobs:
 
       - name: Health check
         run: |
+          # Native tools write to stderr; rely on exit codes instead of PowerShell errors.
+          $ErrorActionPreference = 'Continue'
           $deployDir = Join-Path $HOME 'ee471-cd'
           $url = "http://127.0.0.1:$env:DEPLOY_PORT/version/"
           $expected = (Get-Content VERSION -Raw).Trim()
