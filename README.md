@@ -1,3 +1,5 @@
+This is a bug fix
+
 # ee471-cicd-playground
 
 Playground repository for the EE471 Week 11 in-class exercise (GitHub CI/CD).
