@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.0.0](https://github.com/ozeryilmaz0/ee471-cicd-playground/compare/v1.1.0...v2.0.0) (2026-12-07)
+
+### ⚠ BREAKING CHANGES
+
+* Readme file changed major.
+
+* Merge pull request [#3](https://github.com/ozeryilmaz0/ee471-cicd-playground/issues/3) from ozeryilmaz0/break/readme-file-changed ([24090e6](https://github.com/ozeryilmaz0/ee471-cicd-playground/commit/24090e60dd9c03ad0948cb0773445c49a4af0366))
+
+### ⚠ BREAKING CHANGES
+
+* Readme file changed major. ([08d3600](https://github.com/ozeryilmaz0/ee471-cicd-playground/commit/08d360080465ff9f2bd3235b67cfd142b4d769e4))
+
 ## [1.1.0](https://github.com/ozeryilmaz0/ee471-cicd-playground/compare/v1.0.1...v1.1.0) (2026-12-07)
 
 ### Features
