@@ -68,6 +68,9 @@ module.exports = {
         message: "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}",
       },
     ],
+    // GitHub sometimes rejects the tag push that follows the release-commit push
+    // ("missing necessary objects"). A short pause after @semantic-release/git avoids it.
+    ["@semantic-release/exec", { prepareCmd: "sleep 15" }],
     "@semantic-release/github",
   ],
 };
