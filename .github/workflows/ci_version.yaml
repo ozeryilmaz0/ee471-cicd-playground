@@ -47,11 +47,27 @@ jobs:
           @semantic-release/git
           conventional-changelog-conventionalcommits
 
+      # The "main protection" ruleset blocks direct pushes to main; only deploy keys may
+      # bypass it. semantic-release pushes the release commit and tag over SSH with the
+      # write deploy key stored in SEMANTIC_RELEASE_SSH_KEY. GH_TOKEN is still used for
+      # the GitHub API (release, comments).
+      - name: Load the release deploy key into ssh-agent
+        env:
+          SSH_KEY: ${{ secrets.SEMANTIC_RELEASE_SSH_KEY }}
+        run: |
+          eval "$(ssh-agent -s)"
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
+          printf '%s\n' "$SSH_KEY" | ssh-add -
+          mkdir -p ~/.ssh
+          # Trust GitHub's published SSH host keys (fetched over HTTPS).
+          curl -fsSL https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' >> ~/.ssh/known_hosts
+
       - name: Run semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: npx semantic-release
+        run: npx semantic-release --repository-url "git@github.com:${{ github.repository }}.git"
 
       - name: Show released version
         run: |
