@@ -104,6 +104,20 @@ gh secret list --repo <owner>/<repo>
 > Windows PowerShell 5.1 adds a byte-order mark when piping into a native program, which broke the
 > first secret (`Cannot convert argument to a ByteString ... 65279`). Use Git Bash (or `cmd`).
 
+### `main` ruleset and the release deploy key (Week 12)
+
+The ruleset **main protection** applies to the default branch: changes need a pull request,
+the `Ruff lint and format` check of **CI Linting** must pass, and force pushes and branch
+deletion are blocked. Nobody can push to `main` directly - not even the repository admin or
+the OpenClaw agent's token.
+
+The only bypass actor is **deploy keys**. A write deploy key (*semantic-release (CI Semantic
+Versioning)*) was generated locally, its private half stored as the secret
+**`SEMANTIC_RELEASE_SSH_KEY`** and the local copy deleted. `ci_version.yaml` loads it into
+`ssh-agent` and runs `npx semantic-release --repository-url git@github.com:<owner>/<repo>.git`,
+so the release commit and tag are pushed over SSH with the deploy key. `GH_TOKEN` is still used
+for the GitHub API (release and comments).
+
 Fork pull requests always need approval before workflows run
 (`fork-pr-contributor-approval` = `all_external_contributors`), and the self-hosted runner is
 only used by `CD Localhost`, which is triggered from `main` only.
