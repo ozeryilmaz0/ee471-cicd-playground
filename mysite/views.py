@@ -19,3 +19,11 @@ def read_version() -> str:
 def version(request):
     """GET /version/ -> {"version": "<semver>", "app": "<name>"}; read on every request."""
     return JsonResponse({"version": read_version(), "app": APP_NAME})
+
+
+def hello(request):
+    """GET /api/hello/?name=<name> -> {"message": "Hello, <name>!"}."""
+    name = request.GET.get("name")
+    if name is None:
+        return JsonResponse({"error": "name query parameter is required"}, status=400)
+    return JsonResponse({"message": f"Hello, {name}!"})
