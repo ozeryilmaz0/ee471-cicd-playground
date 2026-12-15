@@ -19,3 +19,8 @@ def read_version() -> str:
 def version(request):
     """GET /version/ -> {"version": "<semver>", "app": "<name>"}; read on every request."""
     return JsonResponse({"version": read_version(), "app": APP_NAME})
+
+
+def rehearsal(request):
+    """GET /api/rehearsal/ -> {"status": "ok"}."""
+    return JsonResponse({"status": "ok"})

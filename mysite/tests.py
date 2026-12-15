@@ -20,6 +20,11 @@ class VersionEndpointTests(SimpleTestCase):
                 (base / "VERSION").write_text("2.0.0\n", encoding="utf-8")
                 self.assertEqual(self.client.get(reverse("version")).json()["version"], "2.0.0")
 
+    def test_rehearsal_endpoint_returns_ok(self):
+        response = self.client.get("/api/rehearsal/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+
     def test_version_unknown_without_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             with override_settings(BASE_DIR=Path(tmp)):
