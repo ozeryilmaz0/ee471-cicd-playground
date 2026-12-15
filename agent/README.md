@@ -8,7 +8,7 @@ briefing and an evening tech digest, and works on this repository as a junior de
 
 | File | Purpose |
 |------|---------|
-| `Dockerfile` | Official `ghcr.io/openclaw/openclaw:latest` + `git`, `gh`, Python venv with `requirements.txt`, `ruff`, `pre-commit`, `pytest`; `TZ=Europe/Istanbul`; git identity `ee471-junior-agent`; `gh` as git credential helper. |
+| `Dockerfile` | Official `ghcr.io/openclaw/openclaw:latest` + `git`, `gh`, Python venv with `requirements.txt`, `ruff`, `pre-commit`, `pytest` (on `PATH` also in login shells via `/etc/profile.d`); `TZ=Europe/Istanbul`; git identity `ee471-junior-agent`; `gh` as git credential helper. |
 | `docker-compose.yml` | Gateway service (`restart: unless-stopped`, Control UI on `127.0.0.1:18789` only) and a one-off `openclaw-cli` service. |
 | `.dockerignore` | Build context contains only `repo/requirements.txt` and `repo/.pre-commit-config.yaml`. |
 | `.env.example` | Empty template of the required environment variables. |
@@ -43,8 +43,9 @@ docker compose run -T --rm --no-deps --entrypoint node openclaw-gateway dist/ind
   --skip-ui --workspace /workspace/ee471-cicd-playground
 # Telegram: the token is read from TELEGRAM_BOT_TOKEN, not copied into the config.
 docker compose run -T --rm --no-deps --entrypoint node openclaw-gateway dist/index.js channels add --channel telegram --use-env
-# Apply openclaw.sanitized.json5 values with "config set" and the approvals file with
-#   ... dist/index.js approvals set --stdin < exec-approvals.json5
+# Apply openclaw.sanitized.json5 values with "config set". Apply the approvals file while the
+# Gateway is stopped (the Gateway RPC of 2026.12.12 rejects allowAlways):
+#   docker compose run -T --rm --no-deps --entrypoint node openclaw-gateway dist/index.js approvals set --stdin < exec-approvals.json5
 docker compose up -d openclaw-gateway
 docker compose exec openclaw-gateway openclaw models status
 ```
@@ -72,7 +73,7 @@ Model: `openrouter/meta/muse-ember-1.1:free` (free, good tool calling) with fall
 - **Exec approvals:** `tools.exec.mode: "ask"` + the allowlist in `exec-approvals.json5`.
   Safe commands run without asking: `git status/diff/log/branch/checkout/switch/add/commit/
   show/fetch/pull/restore`, `ruff`, `pre-commit run`, `python manage.py test|check`,
-  `pytest`, read-only `gh pr view/list/checks/diff`, `ls`, `cat`, `head`, `tail`, `grep`,
+  `pytest` (also by their `/opt/venv/bin/...` paths), read-only `gh pr view/list/checks/diff`, `ls`, `cat`, `head`, `tail`, `grep`,
   `wc`, `pwd`, `date` (file helpers cannot read `/proc`, `/etc`, `/run`, the home folder or
   `..`). Everything else - including **`git push`** and **`gh pr create/edit`** - sends an
   approval request to my Telegram DM (`channels.telegram.execApprovals`, approver = my id).

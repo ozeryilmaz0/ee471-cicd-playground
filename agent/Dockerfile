@@ -22,7 +22,10 @@ COPY repo/requirements.txt /tmp/requirements.txt
 RUN python3 -m venv /opt/venv \
  && /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
  && /opt/venv/bin/pip install --no-cache-dir -r /tmp/requirements.txt ruff pre-commit pytest pytest-django \
- && chown -R node:node /opt/venv
+ && chown -R node:node /opt/venv \
+ && printf 'export PATH="/opt/venv/bin:$PATH"\n' > /etc/profile.d/10-venv.sh
+# Agent exec runs commands in a login shell (sh -lc); /etc/profile resets PATH, so the
+# venv is added back through /etc/profile.d.
 
 ENV PATH="/opt/venv/bin:${PATH}" \
     TZ=Europe/Istanbul \

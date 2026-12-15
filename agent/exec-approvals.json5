@@ -24,6 +24,11 @@
         { pattern: "pytest" },
         { pattern: "python", argPattern: "^(manage[.]py (test|check)|-m pytest)( .*)?$" },
         { pattern: "python3", argPattern: "^(manage[.]py (test|check)|-m pytest)( .*)?$" },
+        // Same tools when called by their venv path.
+        { pattern: "/opt/venv/bin/python*", argPattern: "^(manage[.]py (test|check)|-m pytest)( .*)?$" },
+        { pattern: "/opt/venv/bin/ruff" },
+        { pattern: "/opt/venv/bin/pytest" },
+        { pattern: "/opt/venv/bin/pre-commit", argPattern: "^run( .*)?$" },
         // Read-only GitHub CLI. Not allowlisted (need approval): gh pr create/edit/merge/close.
         { pattern: "gh", argPattern: "^(pr (view|list|checks|diff|status)|run (list|view)|repo view|auth status)( .*)?$" },
         // Read-only shell helpers, kept away from /proc, /sys, /etc, /run, the home dir and "..".
