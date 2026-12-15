@@ -1,0 +1,75 @@
+# OpenClaw Gateway for the EE471 Week 12 agent (based on the official
+# openclaw docker-compose.yml). Only two host folders are mounted:
+#   ./state -> OpenClaw state/config (/home/node/.openclaw)
+#   ./repo  -> agent workspace, a separate clone of ee471-cicd-playground
+# Secrets come from ./.env via env_file and are never written to config.
+name: ee471-agent
+
+x-openclaw-env: &openclaw-env
+  HOME: /home/node
+  OPENCLAW_HOME: /home/node
+  TERM: xterm-256color
+  OPENCLAW_STATE_DIR: /home/node/.openclaw
+  OPENCLAW_CONFIG_PATH: /home/node/.openclaw/openclaw.json
+  OPENCLAW_CONFIG_DIR: /home/node/.openclaw
+  OPENCLAW_WORKSPACE_DIR: /workspace/ee471-cicd-playground
+  OPENCLAW_GATEWAY_PORT: "18789"
+  TZ: Europe/Istanbul
+
+x-openclaw-volumes: &openclaw-volumes
+  - ./state:/home/node/.openclaw
+  - ./repo:/workspace/ee471-cicd-playground
+
+services:
+  openclaw-gateway:
+    build: .
+    image: ee471-openclaw:local
+    container_name: ee471-openclaw
+    env_file:
+      - path: .env
+        required: true
+    environment: *openclaw-env
+    volumes: *openclaw-volumes
+    working_dir: /app
+    cap_drop:
+      - NET_RAW
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    # Control UI only on the host loopback interface.
+    ports:
+      - "127.0.0.1:18789:18789"
+    init: true
+    restart: unless-stopped
+    command: ["node", "dist/index.js", "gateway", "--bind", "lan", "--port", "18789"]
+    healthcheck:
+      test: ["CMD", "node", "dist/docker-healthcheck.js"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # One-off CLI container that shares the Gateway's network and PID namespaces:
+  #   docker compose run --rm openclaw-cli <command>
+  openclaw-cli:
+    image: ee471-openclaw:local
+    profiles: ["cli"]
+    network_mode: "service:openclaw-gateway"
+    pid: "service:openclaw-gateway"
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      <<: *openclaw-env
+      BROWSER: echo
+    volumes: *openclaw-volumes
+    cap_drop:
+      - NET_RAW
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    stdin_open: true
+    tty: true
+    entrypoint: ["node", "dist/index.js"]
+    depends_on:
+      - openclaw-gateway

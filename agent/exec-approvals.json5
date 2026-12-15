@@ -1,0 +1,41 @@
+{
+  version: 1,
+  defaults: {
+    security: "allowlist",
+    ask: "on-miss",
+    askFallback: "deny",
+    allowAlways: false,
+    autoAllowSkills: false,
+  },
+  agents: {
+    main: {
+      security: "allowlist",
+      ask: "on-miss",
+      askFallback: "deny",
+      allowAlways: false,
+      autoAllowSkills: false,
+      allowlist: [
+        // Safe git commands. Not allowlisted (need approval): push, reset, rebase, remote changes.
+        { pattern: "git", argPattern: "^(status|diff|log|branch|checkout|switch|add|commit|show|rev-parse|fetch|pull|restore|ls-files)( .*)?$" },
+        { pattern: "git", argPattern: "^remote -v$" },
+        // Lint, format, hooks and tests.
+        { pattern: "ruff" },
+        { pattern: "pre-commit", argPattern: "^run( .*)?$" },
+        { pattern: "pytest" },
+        { pattern: "python", argPattern: "^(manage[.]py (test|check)|-m pytest)( .*)?$" },
+        { pattern: "python3", argPattern: "^(manage[.]py (test|check)|-m pytest)( .*)?$" },
+        // Read-only GitHub CLI. Not allowlisted (need approval): gh pr create/edit/merge/close.
+        { pattern: "gh", argPattern: "^(pr (view|list|checks|diff|status)|run (list|view)|repo view|auth status)( .*)?$" },
+        // Read-only shell helpers, kept away from /proc, /sys, /etc, /run, the home dir and "..".
+        { pattern: "ls", argPattern: "^(?!.*(/proc|/sys|/etc|/run|/home/node|[.][.])).*$" },
+        { pattern: "cat", argPattern: "^(?!.*(/proc|/sys|/etc|/run|/home/node|[.][.])).*$" },
+        { pattern: "head", argPattern: "^(?!.*(/proc|/sys|/etc|/run|/home/node|[.][.])).*$" },
+        { pattern: "tail", argPattern: "^(?!.*(/proc|/sys|/etc|/run|/home/node|[.][.])).*$" },
+        { pattern: "wc", argPattern: "^(?!.*(/proc|/sys|/etc|/run|/home/node|[.][.])).*$" },
+        { pattern: "grep", argPattern: "^(?!.*(/proc|/sys|/etc|/run|/home/node|[.][.])).*$" },
+        { pattern: "pwd" },
+        { pattern: "date" },
+      ],
+    },
+  },
+}

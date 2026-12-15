@@ -1,0 +1,68 @@
+// OpenClaw config used by the EE471 Week 12 agent (state/openclaw.json), sanitized.
+// No secrets: the Gateway token, OpenRouter key, Telegram bot token and GH_TOKEN are
+// read from environment variables (.env via env_file). Replace <TELEGRAM_ALLOWED_USER_ID>
+// with your numeric Telegram user id.
+{
+  agents: {
+    defaults: {
+      workspace: "/workspace/ee471-cicd-playground",
+      userTimezone: "Europe/Istanbul",
+      model: {
+        // Free OpenRouter models with tool calling; fallbacks are tried on errors/rate limits.
+        primary: "openrouter/meta/muse-ember-1.1:free",
+        fallbacks: ["openrouter/nvidia/nemotron-3.5-super-vl:free", "openrouter/z-ai/glm-5.3:free"],
+      },
+    },
+    entries: {
+      main: {
+        name: "main",
+        workspace: "/workspace/ee471-cicd-playground",
+        // "Ask me": file tools limited to the workspace, exec misses go to a human.
+        newSessionPermissionMode: "guarded",
+      },
+    },
+  },
+  auth: {
+    profiles: {
+      // API key comes from the OPENROUTER_API_KEY environment variable.
+      "openrouter:default": { provider: "openrouter", mode: "api_key" },
+    },
+  },
+  gateway: {
+    mode: "local",
+    port: 18789,
+    bind: "lan", // inside the container; docker-compose publishes it on 127.0.0.1 only
+    auth: {
+      mode: "token",
+      token: { source: "env", provider: "default", id: "OPENCLAW_GATEWAY_TOKEN" },
+    },
+    tailscale: { mode: "off" },
+  },
+  channels: {
+    telegram: {
+      enabled: true,
+      // Bot token comes from TELEGRAM_BOT_TOKEN (channels add --channel telegram --use-env).
+      dmPolicy: "allowlist",
+      allowFrom: ["<TELEGRAM_ALLOWED_USER_ID>"],
+      groupPolicy: "disabled",
+      capabilities: { inlineButtons: "dm" },
+      execApprovals: {
+        enabled: true,
+        approvers: ["<TELEGRAM_ALLOWED_USER_ID>"],
+        target: "dm",
+      },
+    },
+  },
+  commands: {
+    ownerAllowFrom: ["telegram:<TELEGRAM_ALLOWED_USER_ID>"],
+  },
+  tools: {
+    profile: "coding",
+    deny: ["group:github", "code_execution", "secrets", "gateway", "browser"],
+    exec: {
+      host: "gateway", // the Gateway itself runs inside the Docker container
+      mode: "ask", // allowlisted commands run, everything else asks for approval
+      strictInlineEval: true, // python -c, node -e, find -exec ... always need approval
+    },
+  },
+}

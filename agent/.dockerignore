@@ -1,0 +1,4 @@
+# Send only the two files the Dockerfile needs; never .env, state/ or the repo itself.
+*
+!repo/requirements.txt
+!repo/.pre-commit-config.yaml
