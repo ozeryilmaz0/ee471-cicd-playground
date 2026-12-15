@@ -23,7 +23,7 @@ def version(request):
 
 def hello(request):
     """GET /api/hello/?name=<name> -> {"message": "Hello, <name>!"}."""
-    name = request.GET.get("name")
-    if name is None:
+    name = (request.GET.get("name") or "").strip()
+    if not name:
         return JsonResponse({"error": "name query parameter is required"}, status=400)
     return JsonResponse({"message": f"Hello, {name}!"})
