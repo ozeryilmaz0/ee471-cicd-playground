@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.1.0](https://github.com/ozeryilmaz0/ee471-cicd-playground/compare/v2.0.0...v2.1.0) (2026-12-15)
+
+### Features
+
+* add GET /api/hello/ endpoint with name query parameter ([ea30cfc](https://github.com/ozeryilmaz0/ee471-cicd-playground/commit/ea30cfc0d2d3e2c709afdc7660508f2e46e67294))
+
+### Bug Fixes
+
+* reject empty or blank name in hello endpoint ([c92bf0e](https://github.com/ozeryilmaz0/ee471-cicd-playground/commit/c92bf0ec08eed06b7732b62b14e504a26f996f65))
+
 ## [2.0.0](https://github.com/ozeryilmaz0/ee471-cicd-playground/compare/v1.1.0...v2.0.0) (2026-12-07)
 
 ### ⚠ BREAKING CHANGES
